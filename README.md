@@ -1,4 +1,4 @@
-﻿# SplitRoute
+# SplitRoute
 
 SplitRoute is a Windows desktop app that keeps selected IPv4 destinations on a
 physical Wi-Fi/LAN gateway while a corporate VPN (GlobalProtect, OpenVPN, or a
@@ -124,7 +124,7 @@ installer\Setup.exe
 SHA256SUMS.txt
 ```
 
-`Setup.exe` is about 190 MB because it is self-contained and embeds the GUI,
+`Setup.exe` is about 160 MB because it is self-contained and embeds the GUI,
 service, and updater. It is a GitHub Release asset, not a repository file.
 GitHub's repository file limit is 100 MB; releases support larger assets.
 
@@ -142,9 +142,15 @@ integrity; an Authenticode signature provides publisher authenticity.
 
 ## Uninstall
 
-Run `installer\Setup.exe` as Administrator -> **Uninstall**. The service and
-Program Files binaries are removed; `%ProgramData%\SplitRoute\data` is kept.
-Delete that folder manually if config/log removal is desired.
+Use one of these:
+
+- Windows Settings -> Installed apps -> **SplitRoute** -> Uninstall
+- Start Menu -> **Uninstall SplitRoute**
+- `installer\Setup.exe` as Administrator -> **Uninstall**
+
+The uninstaller stops/removes the Windows Service and Program Files binaries.
+`%ProgramData%\SplitRoute\data` is kept; delete that folder manually if
+config/log removal is desired.
 
 ## Troubleshooting
 
@@ -161,4 +167,3 @@ Delete that folder manually if config/log removal is desired.
 ## License
 
 MIT. See [LICENSE](LICENSE).
-

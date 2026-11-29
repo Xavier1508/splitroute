@@ -5,6 +5,7 @@ using System.Reflection;
 using System.Text;
 using System.Text.Json;
 using System.Windows;
+using Microsoft.Win32;
 using SplitRoute.Core;
 using MessageBox = System.Windows.MessageBox;
 
@@ -97,6 +98,7 @@ public partial class MainWindow : Window
         InstallService();
         SetStatus("Creating shortcuts...");
         CreateShortcuts(target);
+        RegisterUninstallEntry(target);
         SetStatus("Waiting for service...");
         var status = WaitForState();
         CleanupOld(target, status is "active" or "waiting");
@@ -314,14 +316,39 @@ public partial class MainWindow : Window
         }
         CreateShortcut(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Desktop), "SplitRoute.lnk"), exe, target);
         CreateShortcut(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Programs), "SplitRoute.lnk"), exe, target);
+        var setupExe = Path.Combine(target, "installer", "Setup.exe");
+        if (File.Exists(setupExe))
+            CreateShortcut(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Programs), "Uninstall SplitRoute.lnk"), setupExe, target, "--uninstall");
     }
 
-    private static void CreateShortcut(string path, string exe, string workDir)
+    private void RegisterUninstallEntry(string target)
+    {
+        try
+        {
+            var setupExe = Path.Combine(target, "installer", "Setup.exe");
+            var appExe = Path.Combine(target, "SplitRoute.exe");
+            using var key = Registry.CurrentUser.CreateSubKey(@"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\SplitRoute");
+            key.SetValue("DisplayName", "SplitRoute");
+            key.SetValue("DisplayVersion", "1.1.0");
+            key.SetValue("Publisher", "SplitRoute contributors");
+            key.SetValue("InstallLocation", target);
+            key.SetValue("DisplayIcon", appExe);
+            key.SetValue("UninstallString", $"\"{setupExe}\" --uninstall");
+            key.SetValue("URLInfoAbout", "https://github.com/Xavier1508/splitroute");
+            key.SetValue("NoModify", 1, RegistryValueKind.DWord);
+            key.SetValue("NoRepair", 1, RegistryValueKind.DWord);
+            AppendLog("Registered Apps & Features uninstall entry.");
+        }
+        catch (Exception ex) { AppendLog("Uninstall registry warning: " + ex.Message); }
+    }
+
+    private static void CreateShortcut(string path, string exe, string workDir, string arguments = "")
     {
         var type = Type.GetTypeFromProgID("WScript.Shell");
         dynamic shell = Activator.CreateInstance(type!)!;
         dynamic link = shell.CreateShortcut(path);
         link.TargetPath = exe;
+        link.Arguments = arguments;
         link.WorkingDirectory = workDir;
         link.IconLocation = exe + ",0";
         link.Description = "SplitRoute";
@@ -411,7 +438,9 @@ public partial class MainWindow : Window
         return result.Code;
     }
 
-    private void Uninstall_Click(object sender, RoutedEventArgs e)
+    private void Uninstall_Click(object sender, RoutedEventArgs e) => RequestUninstall();
+
+    public void RequestUninstall()
     {
         if (_busy) return;
         if (MessageBox.Show("Uninstall service and app? Config data in the data folder will be preserved.", "SplitRoute", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes)
@@ -425,8 +454,11 @@ public partial class MainWindow : Window
             foreach (var p in Process.GetProcessesByName("SplitRoute.Service")) Kill(p);
             var desktop = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Desktop), "SplitRoute.lnk");
             var programs = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Programs), "SplitRoute.lnk");
+            var uninstallLink = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Programs), "Uninstall SplitRoute.lnk");
             if (File.Exists(desktop)) File.Delete(desktop);
             if (File.Exists(programs)) File.Delete(programs);
+            if (File.Exists(uninstallLink)) File.Delete(uninstallLink);
+            try { Registry.CurrentUser.DeleteSubKeyTree(@"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\SplitRoute", false); } catch { }
 
             try { if (Directory.Exists(ProgramFilesRoot)) Directory.Delete(ProgramFilesRoot, true); }
             catch { AppendLog("Program Files folder still locked."); }
