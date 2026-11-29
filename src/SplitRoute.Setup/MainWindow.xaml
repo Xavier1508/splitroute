@@ -1,0 +1,56 @@
+<Window x:Class="SplitRoute.Setup.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="SplitRoute Setup"
+        Icon="Assets/app.ico"
+        Width="840" Height="600"
+        MinWidth="760" MinHeight="540"
+        WindowStartupLocation="CenterScreen"
+        Background="{StaticResource Bg}">
+    <Grid Margin="26">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <StackPanel Grid.Row="0" Orientation="Horizontal">
+            <Image Source="Assets/app.ico" Width="46" Height="46" />
+            <StackPanel Margin="14,0,0,0" VerticalAlignment="Center">
+                <TextBlock Text="SplitRoute" FontSize="22" FontWeight="Bold" Foreground="{StaticResource Text}" />
+                <TextBlock Text="Setup / Repair / Uninstall" FontSize="12" Foreground="{StaticResource Muted}" Margin="0,2,0,0" />
+            </StackPanel>
+        </StackPanel>
+
+        <Border Grid.Row="1" Background="{StaticResource Panel}" BorderBrush="{StaticResource Border}" BorderThickness="1" CornerRadius="10" Padding="18" Margin="0,20,0,0">
+            <StackPanel>
+                <TextBlock Text="APPLICATION FOLDER" FontSize="11" FontWeight="Bold" Foreground="{StaticResource Muted}" />
+                <TextBox x:Name="TargetBox" Margin="0,8,0,0" />
+                <TextBlock Text="GUI, source, docs, and installer live in this folder. The privileged service is installed in Program Files (admin-only) and data in ProgramData with ACLs. This prevents a LocalSystem service from running from a user-writable folder."
+                           FontSize="11" Foreground="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,8,0,0" />
+            </StackPanel>
+        </Border>
+
+        <StackPanel Grid.Row="2" Orientation="Horizontal" Margin="0,18,0,0">
+            <Button x:Name="InstallButton" Style="{StaticResource PrimaryButton}" Content="Install / Repair" Click="Install_Click" Width="170" />
+            <Button x:Name="UninstallButton" Style="{StaticResource SecondaryButton}" Content="Uninstall" Click="Uninstall_Click" Width="130" Margin="10,0,0,0" />
+            <Button Style="{StaticResource SecondaryButton}" Content="Close" Click="Close_Click" Width="90" Margin="10,0,0,0" />
+        </StackPanel>
+
+        <StackPanel Grid.Row="3" Orientation="Horizontal" Margin="0,18,0,0">
+            <ProgressBar x:Name="Progress" Width="420" Height="8" IsIndeterminate="False" Value="0" Foreground="{StaticResource Green}" Background="{StaticResource Panel}" BorderThickness="0" />
+            <TextBlock x:Name="StatusText" Text="Ready." Foreground="{StaticResource Muted}" FontSize="12" Margin="14,0,0,0" VerticalAlignment="Center" />
+        </StackPanel>
+
+        <Border Grid.Row="4" Background="{StaticResource Panel}" BorderBrush="{StaticResource Border}" BorderThickness="1" CornerRadius="10" Margin="0,14,0,0" Padding="0">
+            <TextBox x:Name="LogBox" IsReadOnly="True" BorderThickness="0" Background="Transparent" Foreground="{StaticResource Text}"
+                     FontFamily="Consolas" FontSize="11" TextWrapping="NoWrap" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto" Padding="12" />
+        </Border>
+
+        <TextBlock Grid.Row="5" Text="v1.1.0  |  Windows Service + WPF  |  no PowerShell runtime" FontSize="11" Foreground="{StaticResource Muted}" Margin="0,12,0,0" />
+    </Grid>
+</Window>
+

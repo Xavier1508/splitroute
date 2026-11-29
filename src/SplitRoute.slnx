@@ -1,0 +1,7 @@
+<Solution>
+  <Project Path="SplitRoute.App/SplitRoute.App.csproj" />
+  <Project Path="SplitRoute.Core/SplitRoute.Core.csproj" />
+  <Project Path="SplitRoute.Service/SplitRoute.Service.csproj" />
+  <Project Path="SplitRoute.Setup/SplitRoute.Setup.csproj" />
+  <Project Path="SplitRoute.Updater/SplitRoute.Updater.csproj" />
+</Solution>

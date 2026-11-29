@@ -1,0 +1,4 @@
+bin/
+obj/
+.vs/
+SplitRoute.Setup/payload.zip

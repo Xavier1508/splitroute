@@ -1,0 +1,41 @@
+name: build
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+
+      - name: Build app, service, updater, and setup
+        shell: pwsh
+        run: ./src/build.ps1
+
+      - name: Generate SHA256SUMS
+        shell: pwsh
+        run: ./src/release.ps1
+
+      - name: Upload Setup
+        uses: actions/upload-artifact@v4
+        with:
+          name: SplitRoute-Setup
+          path: |
+            installer/Setup.exe
+            SHA256SUMS.txt
+            README.md
+
+      - name: Upload update package
+        uses: actions/upload-artifact@v4
+        with:
+          name: SplitRoute-update
+          path: |
+            dist/SplitRoute-update.zip
+            SHA256SUMS.txt

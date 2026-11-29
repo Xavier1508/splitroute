@@ -1,0 +1,224 @@
+<Window x:Class="SplitRoute.App.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
+        Title="SplitRoute"
+        Width="1040" Height="760"
+        MinWidth="900" MinHeight="620"
+        WindowStyle="None"
+        ResizeMode="CanResize"
+        Background="{StaticResource Bg}"
+        Icon="Assets/app.ico"
+        UseLayoutRounding="True"
+        SnapsToDevicePixels="True">
+    <shell:WindowChrome.WindowChrome>
+        <shell:WindowChrome CaptionHeight="0" ResizeBorderThickness="6" GlassFrameThickness="0" UseAeroCaptionButtons="False" />
+    </shell:WindowChrome.WindowChrome>
+
+    <Border BorderBrush="{StaticResource Border}" BorderThickness="1" Background="{StaticResource Bg}">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="48" />
+                <RowDefinition Height="1" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+
+            <!-- Custom title bar -->
+            <Grid Grid.Row="0" Background="{StaticResource Panel}" MouseLeftButtonDown="TitleBar_MouseLeftButtonDown">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <Image Grid.Column="0" Source="Assets/app.ico" Width="24" Height="24" Margin="14,0,10,0" />
+                <TextBlock Grid.Column="1" Text="SplitRoute" VerticalAlignment="Center" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource Text}" />
+                <Border x:Name="StatusPill" Grid.Column="2" CornerRadius="12" Background="{StaticResource Card2}" Padding="12,5" Margin="0,0,12,0" VerticalAlignment="Center">
+                    <TextBlock x:Name="StatusPillText" Text="OFF" Foreground="{StaticResource Muted}" FontSize="11" FontWeight="Bold" />
+                </Border>
+                <StackPanel Grid.Column="3" Orientation="Horizontal" Margin="0,0,4,0">
+                    <Button Style="{StaticResource TitleButton}" Content="-" Click="Minimize_Click" ToolTip="Minimize" />
+                    <Button x:Name="MaxButton" Style="{StaticResource TitleButton}" Content="[ ]" Click="Maximize_Click" ToolTip="Maximize" />
+                    <Button Style="{StaticResource TitleButton}" Content="X" Click="Close_Click" ToolTip="Close to tray" />
+                </StackPanel>
+            </Grid>
+            <Border Grid.Row="1" Background="{StaticResource Border}" />
+
+            <Grid Grid.Row="2">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="210" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+
+                <!-- Sidebar -->
+                <Grid Grid.Column="0" Background="{StaticResource Panel}">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <StackPanel Grid.Row="0" Margin="10,18,10,0">
+                        <Button x:Name="NavOverview" Style="{StaticResource NavButton}" Content="Overview" Tag="Overview" Click="Nav_Click" />
+                        <Button x:Name="NavRoutes" Style="{StaticResource NavButton}" Content="Routes" Tag="Routes" Click="Nav_Click" />
+                        <Button x:Name="NavSettings" Style="{StaticResource NavButton}" Content="Settings" Tag="Settings" Click="Nav_Click" />
+                        <Button x:Name="NavLogs" Style="{StaticResource NavButton}" Content="Logs" Tag="Logs" Click="Nav_Click" />
+                    </StackPanel>
+                    <StackPanel Grid.Row="2" Margin="18,0,10,16">
+                        <TextBlock Text="SplitRoute" Foreground="{StaticResource Muted}" FontSize="11" />
+                        <TextBlock x:Name="VersionText" Text="v1.0.0" Foreground="{StaticResource Muted}" FontSize="11" Margin="0,2,0,0" />
+                    </StackPanel>
+                </Grid>
+
+                <!-- Content -->
+                <Grid Grid.Column="1" Margin="22,20,22,18" MaxWidth="1280" HorizontalAlignment="Center">
+
+                    <!-- OVERVIEW -->
+                    <ScrollViewer x:Name="OverviewPanel" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                        <StackPanel>
+                            <Border Style="{StaticResource CardBorder}">
+                                <StackPanel>
+                                    <TextBlock Text="STATUS" Foreground="{StaticResource Muted}" FontSize="11" FontWeight="Bold" />
+                                    <TextBlock x:Name="StatusTitle" Text="OFF" Foreground="{StaticResource Muted}" FontSize="38" FontWeight="Bold" Margin="0,2,0,0" />
+                                    <TextBlock x:Name="StatusMessage" Text="Bypass disabled" Foreground="{StaticResource Muted}" FontSize="13" Margin="0,2,0,0" TextWrapping="Wrap" />
+                                    <TextBlock x:Name="StatusMeta" Text="Routes: 0   |   Update: -   |   Watcher: -" Foreground="{StaticResource Muted}" FontSize="12" Margin="0,12,0,0" TextWrapping="Wrap" />
+                                </StackPanel>
+                            </Border>
+
+                            <Border Style="{StaticResource CardBorder}" Margin="0,14,0,0">
+                                <StackPanel>
+                                    <TextBlock Text="NETWORK" Foreground="{StaticResource Muted}" FontSize="11" FontWeight="Bold" />
+                                    <TextBlock x:Name="PhysicalText" Text="Physical: -" Foreground="{StaticResource Text}" FontSize="13" Margin="0,10,0,0" TextWrapping="Wrap" />
+                                    <TextBlock x:Name="VpnText" Text="VPN: -" Foreground="{StaticResource Text}" FontSize="13" Margin="0,5,0,0" TextWrapping="Wrap" />
+                                    <TextBlock x:Name="TargetsText" Text="Targets: -" Foreground="{StaticResource Text}" FontSize="13" Margin="0,5,0,0" TextWrapping="Wrap" />
+                                    <StackPanel Margin="0,12,0,0">
+                                        <TextBlock x:Name="ProfileText" Text="Profile: Home / Hotspot" Foreground="{StaticResource Text}" FontSize="13" />
+                                        <TextBlock x:Name="SsidText" Text="SSID: unknown" Foreground="{StaticResource Muted}" FontSize="11" Margin="0,3,0,0" TextWrapping="Wrap" />
+                                        <WrapPanel Margin="0,8,0,0">
+                                            <Button x:Name="ProfileAutoButton" Style="{StaticResource SecondaryButton}" Content="Auto" Tag="auto" Click="ProfileButton_Click" Width="80" Margin="0,0,8,8" />
+                                            <Button x:Name="ProfileHomeButton" Style="{StaticResource SecondaryButton}" Content="Home" Tag="home" Click="ProfileButton_Click" Width="90" Margin="0,0,8,8" />
+                                            <Button x:Name="ProfileCampusButton" Style="{StaticResource SecondaryButton}" Content="Campus" Tag="campus" Click="ProfileButton_Click" Width="100" Margin="0,0,8,8" />
+                                        </WrapPanel>
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
+
+                            <WrapPanel Margin="0,18,0,0">
+                                <Button x:Name="ToggleButton" Style="{StaticResource PrimaryButton}" Content="Enable Bypass" Click="Toggle_Click" Width="190" Margin="0,0,10,10" />
+                                <Button Style="{StaticResource SecondaryButton}" Content="Refresh Now" Click="Refresh_Click" Width="170" Margin="0,0,10,10" />
+                                <Button Style="{StaticResource SecondaryButton}" Content="Preflight" Click="Preflight_Click" Width="110" Margin="0,0,10,10" />
+                                <Button Style="{StaticResource SecondaryButton}" Content="Diagnostics" Click="Diagnostics_Click" Width="130" Margin="0,0,10,10" />
+                                <Button Style="{StaticResource SecondaryButton}" Content="Open Log" Click="OpenLog_Click" Width="110" Margin="0,0,10,10" />
+                                <Button Style="{StaticResource SecondaryButton}" Content="Open Data" Click="OpenData_Click" Width="110" Margin="0,0,10,10" />
+                            </WrapPanel>
+
+                            <Border Style="{StaticResource CardBorder}" Margin="0,18,0,0">
+                                <StackPanel>
+                                    <TextBlock Text="SERVICE" Foreground="{StaticResource Muted}" FontSize="11" FontWeight="Bold" />
+                                    <TextBlock x:Name="ServiceText" Text="Checking service..." Foreground="{StaticResource Muted}" FontSize="13" Margin="0,10,0,0" TextWrapping="Wrap" />
+                                    <TextBlock x:Name="ServiceDetail" Text="" Foreground="{StaticResource Muted}" FontSize="11" Margin="0,4,0,0" TextWrapping="Wrap" />
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                    </ScrollViewer>
+
+                    <!-- ROUTES -->
+                    <Grid x:Name="RoutesPanel" Visibility="Collapsed">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                        </Grid.RowDefinitions>
+                        <TextBlock Text="ACTIVE ROUTES" Foreground="{StaticResource Muted}" FontSize="11" FontWeight="Bold" />
+                        <Grid Grid.Row="1" Margin="0,6,0,12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="260" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock x:Name="RoutesInfo" Text="0 route" Foreground="{StaticResource Muted}" FontSize="12" VerticalAlignment="Center" />
+                            <TextBox x:Name="RoutesFilterBox" Grid.Column="1" Height="30" Padding="8,5" TextChanged="RoutesFilterBox_TextChanged" ToolTip="Search IP, host, gateway, adapter, or status" />
+                        </Grid>
+                        <Border Grid.Row="2" Style="{StaticResource CardBorder}" Padding="0">
+                            <DataGrid x:Name="RoutesGrid" AutoGenerateColumns="False" Margin="1" IsReadOnly="True">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="IP" Binding="{Binding Ip}" Width="120" />
+                                    <DataGridTextColumn Header="Host" Binding="{Binding Host}" Width="*" />
+                                    <DataGridTextColumn Header="Gateway" Binding="{Binding Gateway}" Width="110" />
+                                    <DataGridTextColumn Header="IfIndex" Binding="{Binding IfIndex}" Width="65" />
+                                    <DataGridTextColumn Header="Metric" Binding="{Binding Metric}" Width="65" />
+                                    <DataGridTextColumn Header="Adapter" Binding="{Binding Adapter}" Width="120" />
+                                    <DataGridTextColumn Header="Status" Binding="{Binding Status}" Width="80" />
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </Border>
+                    </Grid>
+
+                    <!-- SETTINGS -->
+                    <ScrollViewer x:Name="SettingsPanel" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
+                        <StackPanel>
+                            <TextBlock Text="CAMPUS SSID PATTERNS (one per line)" Foreground="{StaticResource Muted}" FontSize="11" FontWeight="Bold" />
+                            <TextBox x:Name="SsidPatternsBox" Height="58" Margin="0,8,0,0" AcceptsReturn="True" TextWrapping="NoWrap"
+                                     VerticalScrollBarVisibility="Auto" FontFamily="Consolas" FontSize="12" />
+                            <TextBlock Text="VPN ENDPOINT HOSTS (GP/OpenVPN, one per line; routed via physical gateway in Campus mode)" Foreground="{StaticResource Muted}" FontSize="11" FontWeight="Bold" Margin="0,14,0,0" />
+                            <TextBox x:Name="VpnEndpointsBox" Height="58" Margin="0,8,0,0" AcceptsReturn="True" TextWrapping="NoWrap"
+                                     VerticalScrollBarVisibility="Auto" FontFamily="Consolas" FontSize="12" />
+                            <TextBlock Text="HOSTS (one per line)" Foreground="{StaticResource Muted}" FontSize="11" FontWeight="Bold" Margin="0,14,0,0" />
+                            <TextBox x:Name="HostsBox" Height="200" Margin="0,8,0,0" AcceptsReturn="True" TextWrapping="NoWrap"
+                                     VerticalScrollBarVisibility="Auto" FontFamily="Consolas" FontSize="12" />
+                            <TextBlock Text="EXTRA IPs (one per line, optional; IPv4 only)" Foreground="{StaticResource Muted}" FontSize="11" FontWeight="Bold" Margin="0,14,0,0" />
+                            <TextBox x:Name="ExtraIpsBox" Height="70" Margin="0,8,0,0" AcceptsReturn="True" TextWrapping="NoWrap"
+                                     VerticalScrollBarVisibility="Auto" FontFamily="Consolas" FontSize="12" />
+                            <WrapPanel Margin="0,16,0,0">
+                                <StackPanel Width="140" Margin="0,0,10,10">
+                                    <TextBlock Text="Poll interval (ms)" Foreground="{StaticResource Muted}" FontSize="11" />
+                                    <TextBox x:Name="PollBox" Margin="0,5,0,0" />
+                                </StackPanel>
+                                <StackPanel Width="140" Margin="0,0,10,10">
+                                    <TextBlock Text="DNS refresh (s)" Foreground="{StaticResource Muted}" FontSize="11" />
+                                    <TextBox x:Name="DnsBox" Margin="0,5,0,0" />
+                                </StackPanel>
+                                <StackPanel Width="140" Margin="0,0,10,10">
+                                    <TextBlock Text="Debounce (checks)" Foreground="{StaticResource Muted}" FontSize="11" />
+                                    <TextBox x:Name="DebounceBox" Margin="0,5,0,0" />
+                                </StackPanel>
+                                <StackPanel Width="140" Margin="0,0,10,10">
+                                    <TextBlock Text="Route metric" Foreground="{StaticResource Muted}" FontSize="11" />
+                                    <TextBox x:Name="MetricBox" Margin="0,5,0,0" />
+                                </StackPanel>
+                            </WrapPanel>
+                            <WrapPanel Margin="0,8,0,0">
+                                <Button Style="{StaticResource PrimaryButton}" Content="Save Settings" Click="SaveSettings_Click" Width="180" Margin="0,0,10,10" />
+                                <Button Style="{StaticResource SecondaryButton}" Content="Open Data Folder" Click="OpenData_Click" Width="140" Margin="0,0,10,10" />
+                                <Button Style="{StaticResource SecondaryButton}" Content="Export Config" Click="ExportConfig_Click" Width="120" Margin="0,0,10,10" />
+                                <Button Style="{StaticResource SecondaryButton}" Content="Import Config" Click="ImportConfig_Click" Width="120" Margin="0,0,10,10" />
+                                <Button Style="{StaticResource SecondaryButton}" Content="Check for Updates" Click="CheckForUpdates_Click" Width="150" Margin="0,0,10,10" />
+                            </WrapPanel>
+                            <TextBlock x:Name="SettingsStatus" Text="" Foreground="{StaticResource Muted}" FontSize="12" Margin="0,0,0,8" TextWrapping="Wrap" />
+                            <TextBlock Text="Host and interval changes are applied by the service immediately. ON/OFF only changes configuration; routes are installed by the SYSTEM service."
+                                       Foreground="{StaticResource Muted}" FontSize="11" TextWrapping="Wrap" Margin="0,4,0,0" />
+                        </StackPanel>
+                    </ScrollViewer>
+
+                    <!-- LOGS -->
+                    <Grid x:Name="LogsPanel" Visibility="Collapsed">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <TextBlock Text="LOG" Foreground="{StaticResource Muted}" FontSize="11" FontWeight="Bold" />
+                        <Border Grid.Row="1" Style="{StaticResource CardBorder}" Padding="0" Margin="0,8,0,0">
+                            <TextBox x:Name="LogBox" IsReadOnly="True" BorderThickness="0" Background="Transparent"
+                                     FontFamily="Consolas" FontSize="12" TextWrapping="NoWrap" VerticalScrollBarVisibility="Auto"
+                                     HorizontalScrollBarVisibility="Auto" Padding="12" />
+                        </Border>
+                        <StackPanel Grid.Row="2" Orientation="Horizontal" Margin="0,12,0,0">
+                            <Button Style="{StaticResource SecondaryButton}" Content="Open Log File" Click="OpenLog_Click" Width="130" />
+                            <Button Style="{StaticResource SecondaryButton}" Content="Refresh" Click="RefreshLogs_Click" Width="100" Margin="10,0,0,0" />
+                            <TextBlock x:Name="LogStatus" Text="" Foreground="{StaticResource Muted}" FontSize="11" VerticalAlignment="Center" Margin="12,0,0,0" />
+                        </StackPanel>
+                    </Grid>
+                </Grid>
+            </Grid>
+        </Grid>
+    </Border>
+</Window>

@@ -1,0 +1,14 @@
+# Runtime data and installed binaries
+data/
+dist/
+installer/Setup.exe
+service/
+backup/
+SplitRoute.exe
+SplitRoute.Updater.exe
+
+# Build output
+src/**/bin/
+src/**/obj/
+src/SplitRoute.Setup/payload.zip
+SHA256SUMS.txt
